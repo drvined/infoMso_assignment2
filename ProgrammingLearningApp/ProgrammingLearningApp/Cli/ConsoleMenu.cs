@@ -1,25 +1,25 @@
 using ProgrammingLearningApp.Domain;
 using ProgrammingLearningApp.Examples;
 using ProgrammingLearningApp.Execution;
+using ProgrammingLearningApp.Import;
 using ProgrammingLearningApp.Metrics;
-using ProgrammingLearningApp.Parsing;
 
 namespace ProgrammingLearningApp.Cli;
 
 //this is the commandline interface it only handles input and output it hands the real
-// work to the factory, parser, executor and metrics calculator. this so a graphical
+// work to the factory, importer, executor and metrics calculator. this so a graphical
 // interface can later replace this class without changing the rest of the app.
 public sealed class ConsoleMenu
 {
     private readonly TextReader _input;
     private readonly TextWriter _output;
     private readonly ExampleProgramFactory _examples;
-    private readonly ProgramParser _parser;
+    private readonly ProgramFileImporter _importer;
     private readonly ProgramExecutor _executor;
     private readonly MetricsCalculator _metrics;
 
     public ConsoleMenu(TextReader input, TextWriter output)
-        : this(input, output, new ExampleProgramFactory(), new ProgramParser(),
+        : this(input, output, new ExampleProgramFactory(), new ProgramFileImporter(),
                new ProgramExecutor(), new MetricsCalculator())
     {
     }
@@ -28,21 +28,21 @@ public sealed class ConsoleMenu
         TextReader input,
         TextWriter output,
         ExampleProgramFactory examples,
-        ProgramParser parser,
+        ProgramFileImporter importer,
         ProgramExecutor executor,
         MetricsCalculator metrics)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(examples);
-        ArgumentNullException.ThrowIfNull(parser);
+        ArgumentNullException.ThrowIfNull(importer);
         ArgumentNullException.ThrowIfNull(executor);
         ArgumentNullException.ThrowIfNull(metrics);
 
         _input = input;
         _output = output;
         _examples = examples;
-        _parser = parser;
+        _importer = importer;
         _executor = executor;
         _metrics = metrics;
     }
@@ -78,7 +78,7 @@ public sealed class ConsoleMenu
             _output.WriteLine("  1. Random basic example");
             _output.WriteLine("  2. Random advanced example");
             _output.WriteLine("  3. Random expert example");
-            _output.WriteLine("  4. Import a program from a text file");
+            _output.WriteLine("  4. Import a program from a file (.txt or code.org .json)");
             _output.WriteLine("  0. Quit");
 
             switch (Ask("> "))
@@ -165,7 +165,7 @@ public sealed class ConsoleMenu
 
         try
         {
-            var program = _parser.ParseFile(CleanPath(path));
+            var program = _importer.ImportFile(CleanPath(path));
             _output.WriteLine($"Imported program '{program.Name}'.");
             return program;
         }

@@ -4,6 +4,7 @@ using ProgrammingLearningApp.Examples;
 using ProgrammingLearningApp.Export;
 using ProgrammingLearningApp.Exercises;
 using ProgrammingLearningApp.Execution;
+using ProgrammingLearningApp.Import;
 using ProgrammingLearningApp.Metrics;
 using ProgrammingLearningApp.Parsing;
 using DomainGrid = ProgrammingLearningApp.Domain.Grid;
@@ -19,6 +20,7 @@ public partial class MainPage : ContentPage
     private static readonly Color ErrorColor = Color.FromArgb("#FF6B6B");
 
     private readonly ProgramParser _programParser = new();
+    private readonly ProgramFileImporter _programImporter = new();
     private readonly GridParser _gridParser = new();
     private readonly ProgramExecutor _executor = new();
     private readonly MetricsCalculator _metrics = new();
@@ -64,7 +66,7 @@ public partial class MainPage : ContentPage
         ShowStatus("Metrics berekend.", NeutralColor);
     }
 
-    //opens a txt program file
+    //opens a program file, a code.org program is shown in our own text format so it can be edited and run
     private async void OnImportClicked(object? sender, EventArgs e)
     {
         var file = await FilePicker.Default.PickAsync(new PickOptions
@@ -77,27 +79,20 @@ public partial class MainPage : ContentPage
             return;
         }
 
-        if (!file.FileName.EndsWith(".txt", StringComparison.OrdinalIgnoreCase))
-        {
-            ShowStatus("Kies een .txt bestand.", ErrorColor);
-            return;
-        }
-
         try
         {
             using var stream = await file.OpenReadAsync();
             using var reader = new StreamReader(stream);
             var text = await reader.ReadToEndAsync();
 
-            var name = Path.GetFileNameWithoutExtension(file.FileName);
-            var program = _programParser.Parse(name, text);
+            var program = _programImporter.Import(file.FileName, text);
 
-            ProgramEditor.Text = text;
+            ProgramEditor.Text = _textExporter.ToText(program);
             ShowStatus($"Programma '{program.Name}' is geïmporteerd.", NeutralColor);
         }
         catch (FormatException ex)
         {
-            ShowStatus($"Dit bestand is geen geldig programma. {ex.Message}", ErrorColor);
+            ShowStatus($"Dit bestand kan niet worden geïmporteerd. {ex.Message}", ErrorColor);
         }
         catch (IOException ex)
         {

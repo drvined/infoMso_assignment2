@@ -1,8 +1,8 @@
 using ProgrammingLearningApp.Cli;
 using ProgrammingLearningApp.Examples;
 using ProgrammingLearningApp.Execution;
+using ProgrammingLearningApp.Import;
 using ProgrammingLearningApp.Metrics;
-using ProgrammingLearningApp.Parsing;
 using Xunit;
 
 namespace ProgrammingLearningApp.Tests;
@@ -16,7 +16,7 @@ public class ConsoleMenuTests
             new StringReader(input),
             output,
             new ExampleProgramFactory(new Random(1)),
-            new ProgramParser(),
+            new ProgramFileImporter(),
             new ProgramExecutor(),
             new MetricsCalculator());
 
@@ -24,9 +24,9 @@ public class ConsoleMenuTests
         return output.ToString();
     }
 
-    private static string WriteTempFile(string contents)
+    private static string WriteTempFile(string contents, string extension = ".txt")
     {
-        var path = Path.Combine(Path.GetTempPath(), $"menu-test-{Guid.NewGuid():N}.txt");
+        var path = Path.Combine(Path.GetTempPath(), $"menu-test-{Guid.NewGuid():N}{extension}");
         File.WriteAllText(path, contents);
         return path;
     }
@@ -106,6 +106,29 @@ public class ConsoleMenuTests
             Assert.Contains("No. of commands: 11", output);
             Assert.Contains("Max nesting: 2", output);
             Assert.Contains("No. of repeats: 2", output);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void ImportedCodeOrgFile_CanBeExecuted()
+    {
+        const string json = """
+            { "type": "program", "children": [{ "type": "statementList", "children": [
+                { "type": "maze_moveForward" },
+                { "type": "maze_turn", "children": [{ "type": "turnRight" }] }
+            ] }] }
+            """;
+        var path = WriteTempFile(json, ".json");
+        try
+        {
+            var output = Run($"4\n{path}\n1\n0\n0\n");
+
+            Assert.Contains("Move 1, Turn right.", output);
+            Assert.Contains("End state (1,0) facing south.", output);
         }
         finally
         {
