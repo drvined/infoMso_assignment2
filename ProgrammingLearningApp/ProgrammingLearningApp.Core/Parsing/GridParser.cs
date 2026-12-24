@@ -10,6 +10,7 @@ public sealed class GridParser
         ArgumentNullException.ThrowIfNull(text);
 
         var rows = TextLines.Split(text)
+            .Select(row => row.TrimEnd())
             .Where(row => row.Length > 0)
             .ToList();
 

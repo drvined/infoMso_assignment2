@@ -16,12 +16,14 @@ public sealed class Repeat : LoopCommand
     }
 
     //runs the inner commands Times times
+    //every round counts as a step, so a huge repeat with only turns also stops at the step limit
     public override void Execute(ExecutionState state)
     {
         ArgumentNullException.ThrowIfNull(state);
 
         for (var i = 0; i < Times; i++)
         {
+            state.CountStep();
             ExecuteBody(state);
         }
     }

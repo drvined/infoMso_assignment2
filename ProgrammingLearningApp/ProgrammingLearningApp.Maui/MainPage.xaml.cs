@@ -26,6 +26,7 @@ public partial class MainPage : ContentPage
     private readonly MetricsCalculator _metrics = new();
     private readonly ExampleProgramFactory _examples = new();
     private readonly TextProgramExporter _textExporter = new();
+    private readonly ExportPathFinder _exportPathFinder = new();
     private readonly ExerciseLoader _exerciseLoader = new();
     private readonly ExerciseChecker _exerciseChecker = new();
     private readonly GridDrawable _drawable = new();
@@ -94,7 +95,7 @@ public partial class MainPage : ContentPage
         {
             ShowStatus($"Dit bestand kan niet worden geïmporteerd. {ex.Message}", ErrorColor);
         }
-        catch (IOException ex)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             ShowStatus(ex.Message, ErrorColor);
         }
@@ -118,12 +119,12 @@ public partial class MainPage : ContentPage
         {
             var exporter = _exporters[ExportFormatPicker.SelectedIndex];
             var folder = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-            var path = Path.Combine(folder, program.Name + exporter.FileExtension);
+            var path = _exportPathFinder.FindFreePath(folder, program.Name, exporter.FileExtension);
 
             File.WriteAllText(path, exporter.Export(program));
             ShowStatus($"Geëxporteerd naar: {path}", NeutralColor);
         }
-        catch (IOException ex)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             ShowStatus(ex.Message, ErrorColor);
         }
@@ -186,7 +187,7 @@ public partial class MainPage : ContentPage
         {
             ShowStatus($"Dit bestand is geen geldige oefening. {ex.Message}", ErrorColor);
         }
-        catch (IOException ex)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             ShowStatus(ex.Message, ErrorColor);
         }
@@ -261,7 +262,7 @@ public partial class MainPage : ContentPage
     //without grid the conditions of RepeatUntil are never true (see the assignment), so the loop only stops at the step limit
     private static string NoGridHint(ProgramRuntimeException error, DomainGrid? grid) =>
         error is ExecutionLimitException && grid is null
-            ? " RepeatUntil heeft een grid nodig: zonder grid is de voorwaarde nooit waar. Laad eerst een oefening."
+            ? " Gebruik je RepeatUntil? Dat heeft een grid nodig: zonder grid is de voorwaarde nooit waar. Laad dan eerst een oefening."
             : string.Empty;
 
     //parses the program editor

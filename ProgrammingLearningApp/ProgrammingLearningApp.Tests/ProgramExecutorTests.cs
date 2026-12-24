@@ -60,6 +60,15 @@ public class ProgramExecutorTests
         Assert.Equal(0, result.FinalY);
     }
 
+    //a repeat with only turns never moves, so the rounds of the repeat itself have to be counted
+    [Theory]
+    [InlineData("Repeat 2000000000 times\n    Turn left")]
+    [InlineData("Repeat 2000000000 times\n    Repeat 0 times\n        Move 1")]
+    public void HugeRepeatWithoutMoves_StopsAtTheStepLimit(string text)
+    {
+        Assert.Throws<ExecutionLimitException>(() => Run(text));
+    }
+
     [Fact]
     public void TurnLeftFromEast_FacesNorth()
     {

@@ -9,20 +9,6 @@ public sealed class ProgramParser
 
     private sealed record SourceLine(int Number, int Level, string Content);
 
-    //reads and parses program file
-    public GridProgram ParseFile(string path)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(path);
-
-        if (!File.Exists(path))
-        {
-            throw new FileNotFoundException($"Program file not found: {path}", path);
-        }
-
-        var name = Path.GetFileNameWithoutExtension(path);
-        return Parse(name, File.ReadAllText(path));
-    }
-
     //parses program text into program with the given name
     public GridProgram Parse(string name, string text)
     {

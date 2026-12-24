@@ -44,6 +44,15 @@ public class GridParserTests
     }
 
     [Fact]
+    public void Parse_SpacesAfterARow_AreIgnored()
+    {
+        var grid = new GridParser().Parse("ooo+  \noooo\n   ");
+
+        Assert.Equal(4, grid.Width);
+        Assert.Equal(2, grid.Height);
+    }
+
+    [Fact]
     public void Parse_RowsOfDifferentLength_Throws()
     {
         Assert.Throws<FormatException>(() => new GridParser().Parse("ooo\noo"));
